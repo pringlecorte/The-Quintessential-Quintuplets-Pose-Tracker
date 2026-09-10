@@ -86,145 +86,134 @@ Menu = pygame.display.set_mode((800, 600))
 font_menu = pygame.font.Font("Assets/Quintessential-Regular.ttf", 28, )
 
 
-def listcameras(max = 10):
-    available = []
+class checker():
+    def __init__(self):
+        self.available = []
 
-    for index in range(max):
-        cap = cv2.VideoCapture(index, cv2.CAP_DSHOW) if hasattr(cv2, 'CAP_DSHOW') else cv2.VideoCapture(index)
+    def listcameras(self, max=10):
+        self.available = []
 
-        if cap.isOpened():
-            available.append(index)
-            cap.release()
-    return available
+        for index in range(max):
+            self.cap = cv2.VideoCapture(index, cv2.CAP_DSHOW) if hasattr(cv2, 'CAP_DSHOW') else cv2.VideoCapture(index)
 
+            if self.cap.isOpened():
+                self.available.append(index)
+                self.cap.release()
+        return self.available
 
-try:
-    from cv2_enumerate_cameras import enumerate_cameras
-except ImportError:
-    print("OpenCV2 Enumerate Camera Module is not installed. Beginning Installation...")
-    pip_install("cv2_enumerate_cameras", "cv2-enumerate-cameras")
-    from cv2_enumerate_cameras import enumerate_cameras
-
-
-
-print("")
-permission = input("Permission to turn on camera? (Don't worry your video will not be collected or saved to a cloud storage. You can even turn off your wifi from this point on) [Y/N]: ")
-print("")
+    def cv2installer(self):
+        try:
+            from cv2_enumerate_cameras import enumerate_cameras
+        except ImportError:
+            print("OpenCV2 Enumerate Camera Module is not installed. Beginning Installation...")
+            pip_install("cv2_enumerate_cameras", "cv2-enumerate-cameras")
+            from cv2_enumerate_cameras import enumerate_cameras
 
 
-if permission.lower() == 'y':
-    print("List of Cameras:")
-    print("----------------------")
-    for i in listcameras():
-        print(i,end='')
-        if i == 0:
-            print(" (Defualt Camera)")
+    def permission(self):
+        print("")
+        self.permission = input("Permission to turn on camera? (Don't worry your video will not be collected or saved to a cloud storage. You can even turn off your wifi from this point on) [Y/N]: ")
+        print("")
+
+
+    def list_cam(self):
+        global camerno, camera, caminit
+        
+        if self.permission.lower() == 'y':
+            print("List of Cameras:")
+            print("----------------------")
+            for i in caminit.listcameras():
+                print(i,end='')
+                if i == 0:
+                    print(" (Defualt Camera)")
+                else:
+                    print()
+
+            print("")
+            camerno = int(input("Which camera number will you use?: "))
+            print("")
+
+            camera = cv2.VideoCapture(camerno)
+            if not camera.isOpened():
+                camera = cv2.VideoCapture(0)
+                print("Defaulting to default camera...")
+                if not camera.isOpened():
+                    print("Default Camera not found. Rerouting to different camera")
+                    camera = cv2.VideoCapture(1)
+
+                    if not camera.isOpened():
+                        indice = input("Please re-input the camera you want to use: ")
+        elif self.permission.lower() == 'n':
+            print("You'll have no camera tho :(")
         else:
+            print("buddy u ain't slick")
+
+        print(2*"")
+
+    def mediapipesetup(self): 
+        global mp_hands, mp_face, hands, face 
+        mp_hands = mp.solutions.hands
+        mp_face = mp.solutions.face_mesh
+
+        hands = mp_hands.Hands(max_num_hands=2, min_detection_confidence= 0.7)
+        face = mp_face.FaceMesh(max_num_faces=2, refine_landmarks=True, min_detection_confidence=0.7)
+        
+
+
+    def pic_check(self):
+        global eatheight, eatwidth, itsuki_image, mheight, mwidth, miku_image, yheight, ywidth, yotsuba_image, nheight, nwidth, nino_image, icheight, icwidth, ichika_image
+        try:
+            miku_image = cv2.imread("Nakano Sisters/Miku.jpg")
+            mheight, mwidth = miku_image.shape[:2]
+            mhopeful_width = 200
+            mratio = mhopeful_width/mwidth
+            mhopeful_height = int(mheight * mratio)
+            mdim = (mhopeful_width, mhopeful_height)
+            miku_image = cv2.resize(miku_image, mdim, interpolation=cv2.INTER_AREA)
+
+            yotsuba_image = cv2.imread("Nakano Sisters/Yotsuba.jpg")
+            yheight, ywidth = yotsuba_image.shape[:2]
+            yhopeful_width = 200
+            yratio = yhopeful_width/ywidth
+            yhopeful_height = int(yheight * yratio)
+            ydim = (yhopeful_width, yhopeful_height)
+            yotsuba_image = cv2.resize(yotsuba_image, ydim, interpolation=cv2.INTER_AREA)
+
+
+            nino_image = cv2.imread("Nakano Sisters/Nino.jpg")
+            nheight, nwidth = nino_image.shape[:2]
+            nhopeful_width = 200
+            nratio = nhopeful_width/nwidth
+            nhopeful_height = int(nheight * nratio)
+            ndim = (nhopeful_width, nhopeful_height)
+            nino_image = cv2.resize(nino_image, ndim, interpolation=cv2.INTER_AREA)  
+
+            itsuki_image = cv2.imread("Nakano Sisters/Itsuki.jpg")
+            eatheight, eatwidth = itsuki_image.shape[:2]
+            eathopeful_width = 200
+            eatratio = eathopeful_width/eatwidth
+            eathopeful_height = int(eatheight * eatratio)
+            eatdim = (eathopeful_width, eathopeful_height)
+            itsuki_image = cv2.resize(itsuki_image, eatdim, interpolation=cv2.INTER_AREA)
+
+
+
+            ichika_image = cv2.imread("Nakano Sisters/Ichika.jpg")
+            icheight, icwidth = ichika_image.shape[:2]
+            ichopeful_width = 200
+            icratio = ichopeful_width/icwidth
+            ichopeful_height = int(icheight * icratio)
+            icdim = (ichopeful_width, ichopeful_height)
+            ichika_image = cv2.resize(ichika_image, icdim, interpolation=cv2.INTER_AREA)
+
+      
+        except:
+            print()
+            print("WHHHATTT. HOW THE HELL")
+            sys.exit("CHECK YO FILES BRO")
             print()
 
-    print("")
-    camerno = int(input("Which camera number will you use?: "))
-    print("")
-
-    camera = cv2.VideoCapture(camerno)
-    if not camera.isOpened():
-        camera = cv2.VideoCapture(0)
-        print("Defaulting to default camera...")
-        if not camera.isOpened():
-            print("Default Camera not found. Rerouting to different camera")
-            camera = cv2.VideoCapture(1)
-
-            if not camera.isOpened():
-                indice = input("Please re-input the camera you want to use: ")
-elif permission.lower() == 'n':
-    print("You'll have no camera tho :(")
-else:
-    print("buddy u ain't slick")
-
-print(2*"")
-
-mp_hands = mp.solutions.hands
-mp_face = mp.solutions.face_mesh
-
-hands = mp_hands.Hands(max_num_hands=2, min_detection_confidence= 0.7)
-face = mp_face.FaceMesh(max_num_faces=2, refine_landmarks=True, min_detection_confidence=0.7)
-draw = mp.solutions.drawing_utils
-drawstyle = mp.solutions.drawing_styles
-
-RefreshRate = pygame.time.Clock()
-
-
-#Images
-try:
-    try:
-        miku_image = cv2.imread("Nakano Sisters/Miku.jpg")
-        mheight, mwidth = miku_image.shape[:2]
-        mhopeful_width = 200
-        mratio = mhopeful_width/mwidth
-        mhopeful_height = int(mheight * mratio)
-        mdim = (mhopeful_width, mhopeful_height)
-        miku_image = cv2.resize(miku_image, mdim, interpolation=cv2.INTER_AREA)
-    except FileNotFoundError:
-        print("HOW. HOW COULD YOU BRO. YOU EVIL PIECE OF HUMAN FLESH. HOW COULD U NOT HAVE MIKU'S IMAGE IN YOUR LOCAL DRIVE?? (GET AN IMAGE OF MIKU AND NAME IT 'Miku.jpg')")
-
-    try:
-        yotsuba_image = cv2.imread("Nakano Sisters/Yotsuba.jpg")
-        yheight, ywidth = yotsuba_image.shape[:2]
-        yhopeful_width = 200
-        yratio = yhopeful_width/ywidth
-        yhopeful_height = int(yheight * yratio)
-        ydim = (yhopeful_width, yhopeful_height)
-        yotsuba_image = cv2.resize(yotsuba_image, ydim, interpolation=cv2.INTER_AREA)
-
-    except FileNotFoundError:
-        print("YO WHY THE HELL IS YOTSUBE MISSING (Required: file named 'Yotsuba.jpg')")
-
-
-    try:
-        nino_image = cv2.imread("Nakano Sisters/Nino.jpg")
-        nheight, nwidth = nino_image.shape[:2]
-        nhopeful_width = 200
-        nratio = nhopeful_width/nwidth
-        nhopeful_height = int(nheight * nratio)
-        ndim = (nhopeful_width, nhopeful_height)
-        nino_image = cv2.resize(nino_image, ndim, interpolation=cv2.INTER_AREA)  
-
-
-    except:
-        print("SON IS REALLY MISSING NINO?? GO GET HER BRO (Required: file named 'Nino.jpg')")
-
-
-    try:
-        itsuki_image = cv2.imread("Nakano Sisters/Itsuki.jpg")
-        eatheight, eatwidth = itsuki_image.shape[:2]
-        eathopeful_width = 200
-        eatratio = eathopeful_width/eatwidth
-        eathopeful_height = int(eatheight * eatratio)
-        eatdim = (eathopeful_width, eathopeful_height)
-        itsuki_image = cv2.resize(itsuki_image, eatdim, interpolation=cv2.INTER_AREA)
-
-    except:
-        print("bro. bro. are we deadass rn. You're really missing out on eatsuki?? (Required: file named 'Itsuki.jpg')")
-
-
-    try:
-        ichika_image = cv2.imread("Nakano Sisters/Ichika.jpg")
-        icheight, icwidth = ichika_image.shape[:2]
-        ichopeful_width = 200
-        icratio = ichopeful_width/icwidth
-        ichopeful_height = int(icheight * icratio)
-        icdim = (ichopeful_width, ichopeful_height)
-        ichika_image = cv2.resize(ichika_image, icdim, interpolation=cv2.INTER_AREA)
-
-    except:
-        print("*speed dissapointed face* (Required: file named 'Ichika.jpg')")
-
-        
-except:
-    print()
-    print("WHHHATTT. HOW THE HELL")
-    sys.exit("CHECK YO FILES BRO")
-    print()
+caminit = checker()
 
 def distance(p1, p2, p3, p4):
 
@@ -280,7 +269,6 @@ def jukebox():
 
     
     bg_jukebox = cv2.imread("Images/blue.png")
-    bg_jukebox = bg_jukebox[0:h, 0:300]
 
     #to also initialize in pygame instead
              
@@ -493,9 +481,33 @@ def main_loop():
 mp_selfie = mp.solutions.selfie_segmentation
 selfie = mp_selfie.SelfieSegmentation(model_selection=0)
 
+RefreshRate = pygame.time.Clock()
 
+def texttest(text, text2):
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    Menu.fill((0, 0, 0))
+    text_render = font_menu.render(text, True, (255, 255, 255))
+    Menu.blit(text_render, (400, 300))
+
+    time.sleep(2)
+    text_render = font_menu.render(text2, True, (255, 255, 255))
+    Menu.blit(text_render, (400, 300))
+
+
+
+    pygame.display.update()
 
 while True:
+   caminit.listcameras()
+   caminit.cv2installer()
+   caminit.permission()
+   caminit.list_cam()
+   caminit.mediapipesetup()
+   caminit.pic_check()
    main_loop()
 
     
