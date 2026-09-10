@@ -4,11 +4,8 @@ import time
 import subprocess
 import sys
 import importlib
-import base64
-import keyboard
-import pyautogui
-pyautogui.PAUSE = 0 
-#BETA 1.0.2 MB GUYS I FORGOT TO UPDATE THIS PART, I'VE BEEN AT BETA 1.0.0 SINCE SEPTEMBER 1
+
+#BETA 1.0.4 MB GUYS I FORGOT TO UPDATE THIS PART, I'VE BEEN AT BETA 1.0.0 SINCE SEPTEMBER 1
 #DONT MIND THE CAMERA SETTINGS AND SHI I AINT DONE YET WITH THAT I KNOW THEYRE A BROKEN LOOP AND I FOCUSED ON THE REAL DEAL FIRST
 
 #print(f"{sys.executable}")
@@ -80,15 +77,14 @@ import pygame
 import cv2 
 import mediapipe as mp
 import numpy as np
-import io
-from pydub import AudioSegment
-from pydub.playback import play
 
-#For the out of place mouse thingy
-frame_count = 0
-even_coord = odd_coord = 0
-scroll_state = "Wsg"
-even_coordc = odd_coordc = 0
+#pygame
+pygame.init()
+pygame.font.init()
+Menu = pygame.display.set_mode((800, 600))
+
+font_menu = pygame.font.Font("Assets/Quintessential-Regular.ttf", 28, )
+
 
 def listcameras(max = 10):
     available = []
@@ -225,7 +221,10 @@ try:
 
         
 except:
+    print()
     print("WHHHATTT. HOW THE HELL")
+    sys.exit("CHECK YO FILES BRO")
+    print()
 
 def distance(p1, p2, p3, p4):
 
@@ -448,70 +447,59 @@ class theposetracker():
                     print(f"Angle of index finger {angle_finger(index, index_base)}")
                     print(f"Distance between thumb and mouth {distance(thumb, mouth_down, wrist, forehead)}")
                     print(f"Distance between Thumb to index {distance(thumb, index, index, wrist)}")
+                    
+def main_loop():
+        global frame
+        while camera.isOpened():
 
+            RefreshRate.tick(30)
+
+            success, frame = camera.read()
+            if not success:
+                print("whadahell")
+                continue        
+    
+            frame = cv2.flip(frame, 1)
+            h, w, c = frame.shape
+
+
+            chud_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            results = selfie.process(chud_rgb)
+            you = results.segmentation_mask
+            condition = np.stack((you,) * 3, axis=-1) > 0.5
+            bg = np.zeros(frame.shape, dtype=np.uint8) 
+            output_frame = np.where(condition, frame, bg)
+
+            chud_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            hand_results = hands.process(chud_rgb)
+            face_results = face.process(chud_rgb)
+
+        
+            if hand_results.multi_hand_landmarks and face_results.multi_face_landmarks:
+                for hand_landmarks in hand_results.multi_hand_landmarks:
+                    for face_landmarks in face_results.multi_face_landmarks:  
+                        main = theposetracker(frame)
+                        main.posetracker(frame)
+                
+            cv2.imshow("The Quintessential Quintuplets Pose Project", frame)
+    
+            if cv2.waitKey(1) & 0XFF == ord('q'):
+                camera.release()
+                cv2.destroyAllWindows()
+        
 
 
 
 mp_selfie = mp.solutions.selfie_segmentation
 selfie = mp_selfie.SelfieSegmentation(model_selection=0)
 
-#cv2.namedWindow("The Quintessential Quintuplets Pose Project", cv2.WINDOW_NORMAL)
-#cv2.resizeWindow("The Quintessential Quintuplets Pose Project", 800, 600)
 
+
+while True:
+   main_loop()
+
+    
 h, w, c = 0, 0, 0
-random = 0
-while camera.isOpened():
-
-    RefreshRate.tick(60)
-    success, frame = camera.read()
-    if not success:
-        print("whadahell")
-        continue        
-    
-    frame = cv2.flip(frame, 1)
-    h, w, c = frame.shape
-    random = 1080 / w
-
-    #frame = cv2.resize(frame,(1080, int(h * random)))
-
-    chud_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    results = selfie.process(chud_rgb)
-    you = results.segmentation_mask
-    condition = np.stack((you,) * 3, axis=-1) > 0.5
-    bg = np.zeros(frame.shape, dtype=np.uint8) 
-    output_frame = np.where(condition, frame, bg)
-
-    chud_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    hand_results = hands.process(chud_rgb)
-    face_results = face.process(chud_rgb)
-    
-    
-
-    
-    if hand_results.multi_hand_landmarks and face_results.multi_face_landmarks:
-        for hand_landmarks in hand_results.multi_hand_landmarks:
-            for face_landmarks in face_results.multi_face_landmarks:  
-                    
-                    
-                    main = theposetracker(frame)
-                    main.posetracker(frame)
 
 
-                    #menu(index, pinky, frame)
-    #jukebox()
     
-                
-               
-    
-    
-                
-    cv2.imshow("The Quintessential Quintuplets Pose Project", frame)
-    
-    #pygame.draw.line(screen, (255,255,255), (wrist.x*100, wrist.y*100), (wrist.x*100, 0))
-    if cv2.waitKey(1) & 0XFF == ord('q'):
-        break
-    
-    
-
-camera.release()
-cv2.destroyAllWindows()
