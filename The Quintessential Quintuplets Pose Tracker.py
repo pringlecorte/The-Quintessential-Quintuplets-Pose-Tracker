@@ -88,6 +88,7 @@ from pydub.playback import play
 frame_count = 0
 even_coord = odd_coord = 0
 scroll_state = "Wsg"
+even_coordc = odd_coordc = 0
 
 def listcameras(max = 10):
     available = []
@@ -265,75 +266,11 @@ def angle_finger(p1, p2):
 
     return wrist_angle
 
-newplacex, newplacey = 100,100
 
 def menu(finger, finger2, frame):
-    global newplacex, newplacey
-    text = "Chud??"
-    placex, placey = newplacex, newplacey
-    font = cv2.FONT_HERSHEY_SCRIPT_SIMPLEX
-    base_size = 1
-    color = (0, 0, 0)
-    thickness = 1
-    type = cv2.LINE_AA
-    #print(f"index: {round(finger.y,2)}")
-    #print(f"angle thumb {angle_finger(finger, finger2)}")
-    #print(f"distance {distance(index, thumb, wrist, index)}")
-    print(f"{thumb.x*w}, {thumb.y*h}")
-    print(f"{newplacex}, {newplacey}")
-    if distance(index, thumb, wrist, index) <= 0.2 and ((placex - 40) <= (thumb.x*w) <= (placex + 40)) and ((placey - 40) <= (thumb.y*h) <= (placey + 40)):
-        newplacex = int(thumb.x*w)
-        newplacey = int(thumb.y*h)
-        #test run with miku :33 CUZ MIKU IS THE GOAT
-        #frame[placey:placey+mheight, placex:placex+mwidth] = miku_image
-        
-    if 0.15 <= round(finger.y,2) <= 0.25:
-        text = "Chud ←"
-        if base_size <= 5:
-           base_size += 0.01
-        color = (20, 20, 20)
+    pass
+    #to initialize in pygame
 
-        if  round(angle_finger(finger, finger2)) <= 50:
-            extras = "*.+*"
-            explace = (75,75)
-            exfont = cv2.FONT_HERSHEY_SCRIPT_SIMPLEX
-            exbase_size = 1
-            excolor = (120,200,200)
-            exthickness = 1
-            extype = cv2.LINE_AA
-            cv2.putText(frame,extras,explace,exfont,exbase_size,excolor,exthickness,extype)
-   
-    
-    cv2.putText(frame,text,(placex, placey),font,base_size,color,thickness,type)
-
-def unrelated_mouse():
-    global frame_count, even_coord, odd_coord, scroll_state
-    pyautogui.moveTo(int(index.x*1920), int(index.y*1080))
-
-    frame_count += 1
-
-    if frame_count % 2 == 0:
-        even_coord = int(index.y * h)
-    elif frame_count % 2 == 1 :
-        odd_coord = int(index.y * h) 
-    initial_y = index.y*h
-
-    print(f"{even_coord} {odd_coord} {abs(0 - index.y*h)} {abs(h - index.y*h)}")
-
-    if abs(odd_coord - even_coord) >= 10 :
-        if ((int(index.y*h) > even_coord) or (int(index.y*h) > odd_coord)):
-            pyautogui.scroll(int(2*abs(odd_coord - even_coord)))
-        
-        elif ((int(index.y*h) < even_coord) or (int(index.y*h) < odd_coord)):
-            pyautogui.scroll(int(-2* abs((odd_coord - even_coord))))
-    
-##DAM U BRO IT TOOK ME A LONG TIME TO FIX THIS
-
-
-
-
-    if distance(index, thumb, wrist, index) <= 0.2:
-        pyautogui.click()
 
 
 def jukebox():
@@ -341,18 +278,17 @@ def jukebox():
     pygame.mixer.init()
     jukebox_folder = "Songs"
     actual_chad = os.path.join(parent_folder, jukebox_folder)
-    name = str(input("What song do you wanna play?: "))
 
-    try: 
-        for music in os.listdir(actual_chad):
-            if name.lower() in music.lower():
-                song_dir = os.path.join(actual_chad, music)
-                pygame.mixer_music.load(f"Songs/{music}")
-                pygame.mixer_music.play()
-                print(f"Playing {music}...")
-    except FileNotFoundError:
-        print("SON WHERE THE HELL IS THE SONGS FOLDER HOW ARE YOU GONNA LISTEN TO PEAK NOW??")
-        return
+    
+    bg_jukebox = cv2.imread("Images/blue.png")
+    bg_jukebox = bg_jukebox[0:h, 0:300]
+
+    #to also initialize in pygame instead
+             
+    
+   
+
+    
 
 class theposetracker():
     def __init__(self, frame):
@@ -512,7 +448,7 @@ class theposetracker():
                     print(f"Angle of index finger {angle_finger(index, index_base)}")
                     print(f"Distance between thumb and mouth {distance(thumb, mouth_down, wrist, forehead)}")
                     print(f"Distance between Thumb to index {distance(thumb, index, index, wrist)}")
-jukebox()
+
 
 
 
@@ -521,7 +457,9 @@ selfie = mp_selfie.SelfieSegmentation(model_selection=0)
 
 #cv2.namedWindow("The Quintessential Quintuplets Pose Project", cv2.WINDOW_NORMAL)
 #cv2.resizeWindow("The Quintessential Quintuplets Pose Project", 800, 600)
+
 h, w, c = 0, 0, 0
+random = 0
 while camera.isOpened():
 
     RefreshRate.tick(60)
@@ -531,6 +469,11 @@ while camera.isOpened():
         continue        
     
     frame = cv2.flip(frame, 1)
+    h, w, c = frame.shape
+    random = 1080 / w
+
+    #frame = cv2.resize(frame,(1080, int(h * random)))
+
     chud_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     results = selfie.process(chud_rgb)
     you = results.segmentation_mask
@@ -541,18 +484,22 @@ while camera.isOpened():
     chud_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     hand_results = hands.process(chud_rgb)
     face_results = face.process(chud_rgb)
+    
+    
 
+    
     if hand_results.multi_hand_landmarks and face_results.multi_face_landmarks:
         for hand_landmarks in hand_results.multi_hand_landmarks:
             for face_landmarks in face_results.multi_face_landmarks:  
-                    h, w, c = frame.shape
+                    
                     
                     main = theposetracker(frame)
-                    #main.posetracker(frame)
+                    main.posetracker(frame)
 
 
                     #menu(index, pinky, frame)
-                    unrelated_mouse()
+    #jukebox()
+    
                 
                
     
