@@ -65,7 +65,7 @@ def distance(p1, p2, p3, p4):
 
     return round(math.sqrt((ax - bx)**2+(ay - by)**2+(az-bz)**2) / math.sqrt((cx-dx)**2 + (cy-dy)**2 + (cz-dz)**2), 2)
 
-def angle_finger(p1, p2):
+def angle_finger(p1, p2, unused, unused1):
 
     ax = p1.x
     ay = p1.y
@@ -87,7 +87,7 @@ def angle_finger(p1, p2):
 
 ### CLASSES ###
 
-class SETUP:
+class Setup:
     def __init__(self):
         self.available_camera = []
 
@@ -124,10 +124,13 @@ class SETUP:
 
             if not self.select_camera.isdigit():
                 print("Invalid input")
-            
+                self.select_camera = False
+
             else:
                 if int(self.select_camera) < 0 or (int(self.select_camera) > len(self.available_camera) - 1): 
                     print("Out of range!")
+                    self.select_camera = False
+                    
                 else:
                     self.select_camera = int(self.select_camera)
                     break
@@ -157,10 +160,81 @@ class PoseTracker:
         self.hand_results = setup.hands.process(self.RGB)
         self.face_results = setup.face.process(self.RGB)
 
-    def assign(self, *details):
-        pass
+    def solver(self, face_landmarks, hand_landmarks, *details):
+        self.assumption = True
+        val_dict = {
+                'mouth_left' : face_landmarks.landmark[61],
+                'left_y_cheek' : face_landmarks.landmark[212],
+                'mouth_top_right' : face_landmarks.landmark[267],
+                'mouth_right' : face_landmarks.landmark[291],
+                'mouth_top' : face_landmarks.landmark[13],
+                'mouth_down' : face_landmarks.landmark[14],
+                'lowerright_jaw' : face_landmarks.landmark[379],
+                'cheek_left' : face_landmarks.landmark[234],
+                'cheek_right' : face_landmarks.landmark[425],
+                'forehead' : face_landmarks.landmark[10],
+                'chin' : face_landmarks.landmark[152],
+                'index' : hand_landmarks.landmark[8],
+                'middle' : hand_landmarks.landmark[12],
+                'thumb' : hand_landmarks.landmark[4],
+                'wrist' : hand_landmarks.landmark[0],
+                'ring' : hand_landmarks.landmark[16],
+                'ring_mid' : hand_landmarks.landmark[14],
+                'index_base' : hand_landmarks.landmark[5],
+                'pinky' : hand_landmarks.landmark[20] ,
+                'pinky_base' : hand_landmarks.landmark[17],
+                'mid_middle' : hand_landmarks.landmark[10],
+                'mid_ring' : hand_landmarks.landmark[14],
+                'mid_pinky' : hand_landmarks.landmark[18], 
+                'mid_index' : hand_landmarks.landmark[6],
+            }
+#######[name, function, landmarks, operation, value]
+        for specific in range(len(details)):
+            func = details[specific][1]
+            land_1 = val_dict[details[specific][2]]
+            land_2 = val_dict[details[specific][3]]
+            land_3 = val_dict[details[specific][4]]
+            land_4 = val_dict[details[specific][5]]
+            operation = details[specific][6]
+            value = details[specific][7]
 
-INITIALIZE = SETUP()
+            if operation== ">":
+                if not func(land_1, land_2, land_3, land_4) > value:
+                    self.assumption = False
+                else:
+                    return details[specific][0]
+
+            elif operation == "<":
+                if not func(land_1, land_2, land_3, land_4) < value:
+                    self.assumption = False
+                else:
+                    return details[specific][0]
+
+            elif operation == "==":
+                if not func(land_1, land_2, land_3, land_4) == value:
+                    self.assumption = False
+                else:
+                    return details[specific][0]
+
+            elif operation == ">=":
+                if not func(land_1, land_2, land_3, land_4) >= value:
+                    self.assumption = False
+                else:
+                    return details[specific][0]
+
+            elif operation == "<=":
+                if not func(land_1, land_2, land_3, land_4) <= value:
+                    self.assumption = False
+                else:
+                    return details[specific][0]
+            
+
+    
+    def result(self):
+        pass
+        
+
+INITIALIZE = Setup()
 BOOT = ['camera_test', 'camera_list', 'mediapipe_setup', 'file_check']
 for function in BOOT:
     getattr(INITIALIZE, function)()
@@ -169,18 +243,22 @@ def MAIN_LOOP(refresh):
     while INITIALIZE.camera.isOpened():
         refresh.tick(30)
 
-        success, FRAME = INITIALIZE.camera.read()
+        success, frame = INITIALIZE.camera.read()
         if not success:
             print("\n???")
-            continue
+            break
         
-        RGB = cv2.cvtColor(frame, cv2.COLOR_BG2BGR)
+        RGB = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
         hand_results = INITIALIZE.hands.process(RGB)
         face_results = INITIALIZE.face.process(RGB)
 
         if hand_results.multi_hand_landmarks and face_results.multi_face_landmarks:
             for hand_landmarks in hand_results.multi_hand_landmarks:
-                    for face_landmarks in face_results.multi_face_landmarks:  
-                        MAIN = PoseTracker(FRAME, RGB, INITIALIZE)
-        
+                for face_landmarks in face_results.multi_face_landmarks:  
+                    MAIN = PoseTracker(frame, RGB, INITIALIZE)
+                    print(MAIN.solver(face_landmarks, hand_landmarks, ["ITSUKI", distance, "pinky", "mouth_down", "forehead", "mouth_down", "<=", 0.35]))
+
+RefreshRate = pygame.time.Clock()
+
+MAIN_LOOP(RefreshRate)
