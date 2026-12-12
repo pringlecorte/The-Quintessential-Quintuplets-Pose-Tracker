@@ -166,6 +166,12 @@ THE FILE IS FINALLY BACK TO BEING SMALL AND ITS ACTUALLY JUST 17KB NOT 60KB. I M
 JUST CHANGE THE PIC OF THE SISTER YOU WANT TO REPLACE BUT MAKE SURE ITS .jpg FORMAT AND SAME FILE NAME OR YOU GONNA BREAK THE DIRECTORIES
 
 
+------
+Dec 12, 2026
+
+Hi guys!! I decided to try to clean up the old code. just go to [NEW]. its still in development and so ahh that its just the setup and stuff. i should be able to finish by today or tomorrow
+
+
 
 
 
