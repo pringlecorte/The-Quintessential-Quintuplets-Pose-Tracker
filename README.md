@@ -172,8 +172,6 @@ Dec 12, 2026
 Hi guys!! I decided to try to clean up the old code. just go to [NEW]. its still in development and so ahh that its just the setup and stuff. i should be able to finish by today or tomorrow
 
 
-
-
-
-
-
+------
+Dec 13, 2026
+OKAY SO I have plans on adding in a pose tracker tracker, meaning you select this option and do a pose and after a desired amount of time (the more time the more accurate), it spits out the required values. u just have to input the required distance and angle_finger!! say you wanna do wink, you just have to seelct this new option, type in distance between upper and lower right/left eyelid and pose for a while and the code will do everything for u and add it in the list for u !!
